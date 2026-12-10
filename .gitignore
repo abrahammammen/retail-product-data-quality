@@ -1,0 +1,18 @@
+# Large or downloaded data stays local (README explains how to get it)
+data/raw/
+data/source/
+data/target/
+*.zip
+*.duckdb
+*.duckdb.wal
+# Python
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+# Power BI temp
+*.pbix.bak
