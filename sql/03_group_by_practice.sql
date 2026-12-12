@@ -96,3 +96,35 @@ count(*) as products_by_category
  group by product_category_name 
  having  count(*) >1000
  order by products_by_category desc
+
+ ----------------------------------------------
+ select top 10  *from stg.customers
+ select top 10  * from stg.orders
+
+
+ select 
+ customer_state,
+ count(*) as orders_perstate
+ from 
+ stg.customers c with (nolock) 
+ left join stg.orders o
+ on c.customer_id=o.customer_id
+ group by customer_state
+ having count (*) > 5000
+ order by orders_perstate desc 
+
+
+
+ select distinct product_category_name from stg.products
+ select top 10 * from stg.products
+ select top 10 * from stg.category_translation
+
+ select 
+ p.product_category_name,
+ count(*) as products_per_untranslatedcat
+ from stg.products as p with (nolock)
+ left join stg.category_translation ct with (nolock)
+ on  p.product_category_name =ct.product_category_name
+ where ct.product_category_name_english is null 
+ and p.product_category_name is not null
+ group by p.product_category_name
