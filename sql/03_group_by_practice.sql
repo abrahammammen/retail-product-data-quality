@@ -128,3 +128,38 @@ count(*) as products_by_category
  where ct.product_category_name_english is null 
  and p.product_category_name is not null
  group by p.product_category_name
+
+
+ select  count(*) from stg.orders
+ select count(*) from stg.order_reviews
+
+ 
+ select top 12 * from stg.orders
+ select top 12 * from stg.order_reviews
+
+
+ select count (o.order_id)
+ from 
+ stg.orders as o with (nolock) 
+ left join stg.order_reviews  as ore with (Nolock)
+ on o.order_id =ore.order_id
+ where  ore.review_id Is Null
+
+  select top 12 * from stg.order_reviews
+
+
+
+  select top 15 * from stg.order_items 
+  select top 15 * from stg.products
+
+
+  select top 5 
+  p.product_category_name, 
+  CAST(AVG(TRY_CAST(oi.price AS DECIMAL(10,2))) AS DECIMAL(10,2)) AS avg_price
+  from 
+  stg.order_items as oi with (Nolock) 
+  left join stg.products as p with (Nolock) 
+  on oi.product_id =p.product_id 
+  group by product_category_name
+  ORDER BY avg_price desc 
+
