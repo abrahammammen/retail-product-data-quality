@@ -98,3 +98,77 @@ largestpayment
 from paymentinfoperorder
 where largestpayment = 1
 order by payment_value desc
+
+
+-- Practice 4: One payment per type
+-- For each payment type, show exactly one row: the largest payment,
+-- with its order ID and amount. If there's a tie, keep just one.
+
+select * from stg.order_payments
+
+
+;with paymentpertype as (
+select
+order_id,
+payment_type,
+try_cast(payment_value as decimal (10,2)) as payment_value,
+ROW_NUMBER() over (partition by payment_type ORDER BY TRY_CAST(payment_value AS DECIMAL(10,2)) DESC)as largestpayment
+from stg.order_payments
+)
+select 
+order_id,
+payment_type,
+payment_value,
+largestpayment
+from paymentpertype
+where largestpayment = 1
+order by payment_value desc
+
+
+-- Practice 5: Fixed tiebreaker
+-- Same as Practice 4, but if two payments tie, always keep the one
+-- with the smallest order ID, so the result is the same every run.
+
+
+
+;with paymentpertype as (
+select
+order_id,
+payment_type,
+try_cast(payment_value as decimal (10,2)) as payment_value,
+ROW_NUMBER() over (partition by payment_type ORDER BY TRY_CAST(payment_value AS DECIMAL(10,2)) desc , order_id asc)as largestpayment
+from stg.order_payments
+)
+select 
+order_id,
+payment_type,
+payment_value,
+largestpayment
+from paymentpertype
+where largestpayment = 1
+order by payment_value desc
+
+
+-- Practice 6: Top 3 payments per type
+-- For each payment type, show the 3 largest payments
+-- (payment type, order ID, amount, and its position 1-3).
+-- Ties: smallest order ID wins. Sort the result so each type's
+-- top 3 sit together, biggest first.
+
+
+;with paymentpertype as (
+select 
+payment_type, 
+order_id,
+try_cast(payment_value as decimal (10,2)) as payment_value,
+ROW_NUMBER() over( partition by payment_type ORDER BY TRY_CAST(payment_value AS DECIMAL(10,2)) desc, order_id asc ) as largestpayments
+from stg.order_payments
+)
+select 
+order_id,
+payment_type, 
+payment_value,
+largestpayments 
+from paymentpertype
+where largestpayments <=3 
+order by payment_type, largestpayments
