@@ -38,3 +38,26 @@ total_spent
 from ranked_sellers
 where salesrank =1 
 order by total_spent desc 
+
+
+
+-- Practice 9: Most expensive item in each order
+-- For each order, show the single most expensive item:
+-- order ID, product ID and price. Exactly one item per order.
+-- Ties: smallest product ID wins. Show only the top 10 orders
+-- by that price.
+
+;WITH Ranked_items as (
+select 
+order_id,
+product_id,
+TRY_CAST(price as decimal(10,2)) as price,
+Row_number() OVER(Partition by order_id order by TRY_CAST(price as decimal(10,2)) desc) as item_rank
+from  stg.order_items)
+select top 10 
+order_id,
+product_id,
+price
+from Ranked_items 
+where item_rank =1 
+order by price,product_id desc
